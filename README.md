@@ -119,7 +119,7 @@ npm run test:db             # workflow and permissions, against the database in 
 
 ## Deploy
 
-1. Supabase: create a project, then `npx supabase link` and `npx supabase db push`. Turn off public sign-up.
+1. Supabase: create a project, then `npx supabase link` and `npx supabase db push --remote`. Turn off public sign-up.
 2. Put that project's URL and keys in `.env.local`, then run `npm run seed -- --reset`.
 3. Vercel: import the repository and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and
    `GEMINI_API_KEY`. Do **not** add the service role key; only the seed script uses it.
