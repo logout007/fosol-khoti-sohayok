@@ -51,7 +51,7 @@ async function run<T extends object>(id: string, task: string, work: (c: Claim, 
   try {
     const { data: claim, error } = await sb.from("claims").select("*").eq("id", id).single<Claim>();
     if (error) throw new Error(error.message);
-    const value = await work(claim, sb, lang === "en" ? "Write in plain English." : "Write in Bengali.");
+    const value = await work(claim, sb, lang === "en" ? "Write your answer in plain English only, even though the facts are in Bengali." : "Write your answer in Bengali.");
     const { error: logError } = await sb.rpc("log_ai", { p_claim: id, p_task: task, p_data: value });
     if (logError) throw new Error(`log_ai: ${logError.message}`);
     refresh();
@@ -89,7 +89,7 @@ export async function missingMessage(id: string, missing: string[]) {
 export async function surveyBrief(id: string) {
   return run(id, "survey_brief", (c, _sb, language) =>
     generate<{ items: string[] }>(
-      [{ text: `List 4 to 6 short, concrete things to look at or measure in the field during the joint survey of this claim, specific to this crop, this peril and any gaps in the file. ${language} Claim facts: ${facts(c)}` }],
+      [{ text: `List 4 to 6 short, concrete things to look at or measure in the field during the joint survey of this claim, specific to this crop, this peril and any gaps in the file. Claim facts: ${facts(c)}\n${language}` }],
       obj({ items: list(STRING) }),
     ),
   );
@@ -124,7 +124,7 @@ export async function contradictions(id: string) {
   return run(id, "contradictions", async (c, sb, language) => {
     const photos = await Promise.all((c.survey?.photos ?? []).map((p) => file(sb, p)));
     return generate<{ items: string[] }>(
-      [...photos, { text: `Point out contradictions between the application, the survey entries and the attached field photos (if any): for example a photo showing another crop, dates out of order, notes that do not fit the recorded loss or area. One sentence each, naming the two sources. Do not suggest a figure or a decision. Return an empty list if there are none. ${language} Claim facts: ${facts(c)}` }],
+      [...photos, { text: `Point out contradictions between the application, the survey entries and the attached field photos (if any): for example a photo showing another crop, dates out of order, notes that do not fit the recorded loss or area. First compare crop_stage with every sentence of the notes: a crop recorded as standing but described as cut is a contradiction. One sentence each, naming the two sources. Do not suggest a figure or a decision. Return an empty list if there are none. Claim facts: ${facts(c)}\n${language}` }],
       obj({ items: list(STRING) }),
     );
   });
