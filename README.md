@@ -3,7 +3,7 @@
 A Bengali, mobile-first tool for the **block agriculture officer in West Bengal** who handles
 crop-loss claims under the Pradhan Mantri Fasal Bima Yojana (PMFBY).
 
-- **Live:** _add the Vercel link here_
+- **Live:** https://fosol-khoti-sohayok.vercel.app
 - **Login:** sent by email with the submission
 - All farmers, plots and claims in the demo are fictional.
 
