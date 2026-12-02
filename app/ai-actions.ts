@@ -3,7 +3,7 @@
 import { refresh } from "next/cache";
 import { getText } from "@/lib/lang";
 import { requireOfficer } from "@/lib/supabase";
-import { generate, MODEL, type Part } from "@/lib/gemini";
+import { generate, type Part } from "@/lib/gemini";
 import { isLateReport, mismatches, type Claim, type FormReading, type Unit } from "@/lib/rules";
 import { TEXT } from "@/lib/text";
 
@@ -52,7 +52,7 @@ async function run<T extends object>(id: string, task: string, work: (c: Claim, 
     const { data: claim, error } = await sb.from("claims").select("*").eq("id", id).single<Claim>();
     if (error) throw new Error(error.message);
     const value = await work(claim, sb, lang === "en" ? "Write in plain English." : "Write in Bengali.");
-    const { error: logError } = await sb.rpc("log_ai", { p_claim: id, p_task: task, p_data: { ...value, model: MODEL } });
+    const { error: logError } = await sb.rpc("log_ai", { p_claim: id, p_task: task, p_data: value });
     if (logError) throw new Error(`log_ai: ${logError.message}`);
     refresh();
     return { ok: true, value };
@@ -113,7 +113,7 @@ export async function voiceNote(id: string, f: FormData) {
     return generate<VoiceNote>(
       [
         { inlineData: { mimeType: audio.type.split(";")[0], data: Buffer.from(await audio.arrayBuffer()).toString("base64") } },
-        { text: "The officer dictated field-survey findings in Bengali or English. Transcribe it in the language spoken, then fill only the fields the officer actually said, in that language. Never estimate the loss or the area yourself; null if not said. শতক/ডেসিমেল = decimal. crop_stage is the growth stage; observations is everything else, tidied." },
+        { text: "The officer dictated field-survey findings in Bengali or English. Transcribe it in the language spoken, then fill only the fields the officer actually said, in that language. Bengali speech must be written in Bengali script everywhere, never in Latin or Devanagari letters. Never estimate the loss or the area yourself; null if not said. শতক/ডেসিমেল = decimal. crop_stage is the growth stage; observations is everything else, tidied." },
       ],
       obj({ transcript: STRING, area_value: NNUMBER, area_unit: UNIT, loss_pct: NNUMBER, crop_stage: NSTRING, observations: NSTRING, assessor_present: NBOOL, farmer_present: NBOOL }),
     );

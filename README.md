@@ -99,7 +99,7 @@ late, retyping field notes, writing letters) and asks for no new data beyond wha
 - **Role in `app_metadata`**, checked by row-level security: an open sign-up gives no access.
 - **Rules as plain functions** in [`lib/rules.ts`](lib/rules.ts), with tests.
 - **Next.js server actions, no API layer, no UI library.** Plain CSS and native controls, for slow phones.
-- **Gemini through one `fetch`** in [`lib/gemini.ts`](lib/gemini.ts), with response schemas and a timeout.
+- **Gemini through one `fetch`** in [`lib/gemini.ts`](lib/gemini.ts), with response schemas, a timeout and fallback models.
 
 Design notes: [docs/superpowers/specs](docs/superpowers/specs/2026-12-02-crop-loss-design.md).
 
@@ -131,4 +131,8 @@ npm run test:db             # workflow and permissions, against the database in 
 - The guidelines were read as search excerpts, not the whole document.
 - Sum insured in the demo is illustrative, not West Bengal's notified figures.
 - Widespread losses (over 25% of an insurance unit) follow a different, sample-based method and are out of scope.
+- AI checked by hand on a few fictional cases, not evaluated at scale. It caught the planted mismatches, the missing
+  signature and the contradiction, and filled the form correctly from clear synthetic speech. It misread a handwritten
+  ৭ as ৯ and got figures wrong from a poor-quality voice, which is why the officer confirms every field.
+- Gemini's free tier is sometimes overloaded. The app tries three models, then asks the officer to carry on by hand.
 - One block: every officer sees every claim. No SMS gateway, insurer login, or full offline mode.
